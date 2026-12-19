@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Render a 3D scene with WebGPU | stagecraft</title>
+  <meta name="description" content="A three.js-like scene graph and WebGPU renderer for Ruby, with PBR, glTF, animation, shadows, and offscreen rendering.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">stagecraft</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/stagecraft">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Render a 3D scene with WebGPU</h1>
+    <p>A three.js-like scene graph and WebGPU renderer for Ruby, with PBR, glTF, animation, shadows, and offscreen rendering.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.2.0.</p>
+      <pre><code>gem install stagecraft</code></pre>
+      <a href="https://github.com/ydah/stagecraft#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/stagecraft">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>model = Stagecraft::Loaders::GLTF.load("assets/robot.glb")
+scene.add(model.scene)
+
+mixer = Stagecraft::Animation::Mixer.new(model.scene)
+mixer.play(model.animations.first, loop: :repeat, fade_in: 0.25)
+
+app.run do |dt|
+  mixer.update(dt)
+  app.renderer.render(scene, camera)
+end</code></pre>
+      <a href="https://github.com/ydah/stagecraft#gltf-and-animation">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/stagecraft">RubyGems</a>
+  <a href="https://github.com/ydah/stagecraft#readme">README</a>
+  <a href="https://github.com/ydah/stagecraft/issues">Issues</a>
+</footer>
+</body>
+</html>

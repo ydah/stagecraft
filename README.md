@@ -1,26 +1,17 @@
-<div align="center">
-
-# Stagecraft
+<h1 align="center">
+  <a href="https://ydah.github.io/stagecraft/"><img src="docs/gem.svg" width="80" alt=""></a><br>
+  stagecraft
+</h1>
 
 <p align="center">
   <a href="https://rubygems.org/gems/stagecraft"><img src="https://img.shields.io/gem/v/stagecraft?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
-  <a href="https://rubygems.org/gems/stagecraft"><img src="https://img.shields.io/gem/dt/stagecraft?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
   <a href="stagecraft.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
   <a href="https://github.com/ydah/stagecraft/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/stagecraft/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ydah/stagecraft/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/stagecraft/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
-  <a href="https://github.com/ydah/stagecraft/actions/workflows/zizmor.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/stagecraft/zizmor.yml?style=flat-square&amp;branch=main&amp;label=zizmor" alt="zizmor status"></a>
-  <a href="https://github.com/ydah/stagecraft/issues"><img src="https://img.shields.io/github/issues/ydah/stagecraft?style=flat-square&amp;label=issues" alt="Open issues"></a>
+  <a href="https://ydah.github.io/stagecraft/">Website</a> · <a href="https://ydah.github.io/stagecraft/reference/">Reference Guide</a> · <a href="#installation">Installation</a>
 </p>
-
-<p align="center">
-  <a href="#requirements">Requirements</a> · <a href="#installation">Installation</a> · <a href="#development">Development</a> · <a href="#license">License</a>
-</p>
-
-</div>
 
 Stagecraft is a three.js-like scene graph and WebGPU renderer for Ruby. It
 combines `wgpu`, `larb`, `rgltf`, and `texel` behind a compact

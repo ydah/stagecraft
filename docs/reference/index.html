@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | stagecraft</title>
+  <meta name="description" content="A three.js-like scene graph and WebGPU renderer for Ruby, with PBR, glTF, animation, shadows, and offscreen rendering.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">stagecraft</a>
+    <a href="https://github.com/ydah/stagecraft">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a href="#first-scene">First scene</a>
+<a href="#gltf-and-animation">glTF and animation</a>
+<a href="#materials-and-textures">Materials and textures</a>
+<a href="#headless-rendering">Headless rendering</a>
+<a href="#integration-hooks">Integration hooks</a>
+<a href="#resource-lifetime-and-diagnostics">Resource lifetime and diagnostics</a>
+<a href="#window-adapters">Window adapters</a>
+<a href="#learn-and-explore">Learn and explore</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/stagecraft#readme">stagecraft README on main</a>. Check the <a href="https://rubygems.org/gems/stagecraft">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby 3.2 or newer</li>
+<li>A WebGPU backend supported by the <code>wgpu</code> gem</li>
+<li>SDL3 for the default window adapter</li>
+</ul>
+<h2 id="first-scene">First scene</h2>
+<pre><code class="language-ruby">require &quot;stagecraft&quot;
+
+app = Stagecraft::App.new(title: &quot;Hello Stagecraft&quot;, width: 1280, height: 720)
+
+scene = Stagecraft::Scene.new
+scene.background = Stagecraft::Color.new(0.05, 0.06, 0.08)
+scene.add(Stagecraft::Lights::Ambient.new(intensity: 0.25))
+
+sun = Stagecraft::Lights::Directional.new(intensity: 3.0, cast_shadow: true)
+sun.position.set(4, 8, 4)
+sun.look_at(Larb::Vec3.new)
+scene.add(sun)
+
+cube = Stagecraft::Mesh.new(
+  Stagecraft::Geometries.box(1, 1, 1),
+  Stagecraft::Materials::PBR.new(
+    base_color: &quot;#e91e63&quot;,
+    roughness: 0.4,
+    metallic: 0.1
+  )
+)
+cube.cast_shadow = true
+scene.add(cube)
+
+camera = Stagecraft::Cameras::Perspective.new(
+  fov: 60,
+  aspect: app.aspect,
+  near: 0.1,
+  far: 100
+)
+camera.position.set(0, 2, 5)
+controls = Stagecraft::Controls::Orbit.new(camera, app.window)
+
+app.run do |dt|
+  controls.update(dt)
+  cube.rotation.rotate_y!(dt)
+  app.renderer.render(scene, camera)
+end
+</code></pre>
+<p><code>App#run</code> clamps delta time to 100 ms, polls the window at vsync cadence, and
+disposes its renderer and window when the loop ends.</p>
+<h2 id="gltf-and-animation">glTF and animation</h2>
+<p><code>Loaders::GLTF</code> accepts a <code>.gltf</code> / <code>.glb</code> path or an existing
+<code>Rgltf::Document</code>. It converts scenes, cameras, punctual lights, materials,
+textures, skins, and animation channels:</p>
+<pre><code class="language-ruby">model = Stagecraft::Loaders::GLTF.load(&quot;assets/robot.glb&quot;)
+scene.add(model.scene)
+
+mixer = Stagecraft::Animation::Mixer.new(model.scene)
+mixer.play(model.animations.first, loop: :repeat, fade_in: 0.25)
+
+app.run do |dt|
+  mixer.update(dt)
+  app.renderer.render(scene, camera)
+end
+</code></pre>
+<p>glTF <code>LINEAR</code>, <code>STEP</code>, and <code>CUBICSPLINE</code> tracks are supported. Multiple actions
+blend by weight; rotations use normalized quaternion blending.</p>
+<h2 id="materials-and-textures">Materials and textures</h2>
+<p>Stagecraft includes PBR, Unlit, and custom WGSL materials. Base color and
+emissive textures are uploaded as sRGB; metallic-roughness, normal, and
+occlusion textures stay linear. KHR texture transforms are carried into the
+material uniforms.</p>
+<pre><code class="language-ruby">texture = Stagecraft::Texture.load(
+  &quot;assets/albedo.png&quot;,
+  channels: 4,
+  color_space: :srgb
+)
+material = Stagecraft::Materials::PBR.new(
+  base_color_map: texture,
+  metallic: 0.0,
+  roughness: 0.7
+)
+</code></pre>
+<p><code>Materials::Shader</code> accepts a WGSL string or any object responding to
+<code>#to_wgsl</code>. Stagecraft injects frame and object bindings and packs the uniform
+hash according to WGSL alignment:</p>
+<pre><code class="language-ruby">material = Stagecraft::Materials::Shader.new(
+  wgsl: File.read(&quot;effect.wgsl&quot;),
+  uniforms: {
+    tint: Stagecraft::Color.new(&quot;#7c4dff&quot;),
+    speed: 2.0
+  }
+)
+</code></pre>
+<p>Custom shaders own bind group 1. Frame data is group 0 and object / skin data
+is group 2. See <a href="https://github.com/ydah/stagecraft/blob/main/docs/tutorial.md#custom-wgsl">the tutorial</a> for the complete
+contract.</p>
+<h2 id="headless-rendering">Headless rendering</h2>
+<p>An offscreen renderer returns a readable frame backed by a <code>Texel::Image</code>:</p>
+<pre><code class="language-ruby">renderer = Stagecraft::Renderer.offscreen(width: 512, height: 512, msaa: 4)
+frame = renderer.render(scene, camera)
+Texel.save(frame.read_pixels, &quot;frame.png&quot;)
+renderer.dispose
+</code></pre>
+<h2 id="integration-hooks">Integration hooks</h2>
+<p>The renderer exposes <code>device</code>, <code>queue</code>, and <code>surface_format</code>. UI renderers such
+as imgui-ruby can append commands after the main pass:</p>
+<pre><code class="language-ruby">renderer.on_after_render do |encoder, hdr_target_view|
+  overlay.render(encoder, hdr_target_view, stats: renderer.stats)
+end
+</code></pre>
+<p><code>PhysicsBinding</code> connects any body exposing <code>position</code> and quaternion
+<code>rotation</code>. <code>Materials::Shader</code> accepts rlsl-like objects through <code>#to_wgsl</code>.</p>
+<h2 id="resource-lifetime-and-diagnostics">Resource lifetime and diagnostics</h2>
+<p>GPU resources are versioned and cached. Call <code>dispose</code> on mutable geometry and
+textures when they are no longer needed, and always dispose standalone
+renderers. <code>App</code> handles renderer shutdown automatically.</p>
+<p>Set <code>STAGECRAFT_DEBUG=1</code> to report live render statistics once per second and
+warn about cached resources remaining at renderer shutdown:</p>
+<pre><code class="language-sh">STAGECRAFT_DEBUG=1 bundle exec ruby examples/01_spinning_cube.rb
+</code></pre>
+<h2 id="window-adapters">Window adapters</h2>
+<p>SDL3 is the portable default. <code>window: :glfw</code> is available when the application
+supplies the platform-specific WebGPU <code>surface_factory</code>, because glfw-ruby does
+not expose a portable WebGPU surface handle.</p>
+<p>An existing object implementing the window adapter protocol can be passed as
+<code>window:</code>. It must provide <code>poll_events</code>, <code>should_close?</code>, <code>drawable_size</code>,
+<code>create_surface(instance)</code>, and <code>close</code>.</p>
+<h2 id="learn-and-explore">Learn and explore</h2>
+<ul>
+<li><a href="https://github.com/ydah/stagecraft/blob/main/docs/tutorial.md">Learn Stagecraft tutorial</a></li>
+<li><a href="https://github.com/ydah/stagecraft/blob/main/docs/api.md">v1 public API map</a></li>
+<li><a href="https://github.com/ydah/stagecraft/blob/main/examples/README.md">20 runnable gallery examples</a></li>
+</ul>
+<p>Use <code>STAGECRAFT_SMOKE=1</code> to close a window example after one frame.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/stagecraft">RubyGems</a>
+  <a href="https://github.com/ydah/stagecraft#readme">README</a>
+  <a href="https://github.com/ydah/stagecraft/issues">Issues</a>
+</footer>
+</body>
+</html>

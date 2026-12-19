@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <title>stagecraft</title>
-  <path fill="#a62190" d="M22 4h36l19 23-6 33-31 18L9 60 3 27Z"/>
-  <path fill="#d03bd8" d="M3 27 22 4h36l19 23-37-12Z"/>
-  <path fill="#7b1859" d="M9 60 3 27l15 28 22 23Z"/>
-  <path fill="#d129c8" d="m71 60 6-33-15 28-22 23Z"/>
-  <path d="M40 21l16 9v19l-16 10-16-10V30z M24 30l16 10 16-10 M40 40v18" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" stroke-linecap="round" stroke-linejoin="round">
+  <title>stagecraft — An illuminated 3D stage</title>
+  <path fill="#4E397A" d="M6 72 50 51 94 72V79L50 97 6 79Z"/>
+  <path fill="#AC71D9" d="M6 72 50 52 94 72 50 90Z"/>
+  <path fill="#FBC34A" d="M41 15 17 70Q50 88 83 70L59 15Z"/>
+  <ellipse fill="#ED6857" cx="50" cy="56" rx="17" ry="17"/>
+  <ellipse fill="#FF9990" cx="45" cy="50" rx="6" ry="6"/>
+  <rect fill="#594581" x="32" y="4" width="36" height="13" rx="4"/>
 </svg>
